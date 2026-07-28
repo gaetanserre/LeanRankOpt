@@ -2,11 +2,16 @@
 Created in 2024 by Gaëtan Serré
 -/
 
-import Mathlib.Algebra.Order.Group.Unbundled.Basic
-import Mathlib.Topology.Defs.Basic
+module
+
+public import Mathlib.Algebra.Order.Group.Unbundled.Basic
+public import Mathlib.Topology.Defs.Basic
+
+@[expose] public section
+
 open Classical Function
 
-noncomputable def sgn {α : Type} [LT α] [Zero α] (x : α) :=
+noncomputable def sgn {α : Type*} [LT α] [Zero α] (x : α) :=
   if x < 0 then -1
   else if x = 0 then 0
   else 1
@@ -14,10 +19,10 @@ noncomputable def sgn {α : Type} [LT α] [Zero α] (x : α) :=
 /--
  The ranking structure of a function.
 -/
-noncomputable def r {α β : Type} [HSub β β β] [LT β] [Zero β] (f : α → β) (x y : α) :=
+noncomputable def r {α β : Type*} [HSub β β β] [LT β] [Zero β] (f : α → β) (x y : α) :=
   sgn (f x - f y)
 
-variable {α β : Type} [LinearOrder β] [AddGroup β]
+variable {α β : Type*} [LinearOrder β] [AddGroup β]
 
 /--
   A function `f` share the same ranking structure with a continuous function `h`.
@@ -77,6 +82,19 @@ lemma r_pos {f : α → β} {x y : α} : 0 < r f x y ↔ r f x y = 1 := by
   split
   · split at h <;> contradiction
   split at h <;> trivial
+
+lemma r_eq_premiage {f h : α → β} (h_shrd : r f = r h) (x : α) : f ⁻¹' {f x} = h ⁻¹' {h x} := by
+  simp [Set.preimage]
+  ext y
+  constructor
+  · intro (hy : f y = f x)
+    rw [r_eq, h_shrd] at hy
+    change h y = h x
+    rwa [r_eq]
+  · intro (hy : h y = h x)
+    rw [r_eq, ← h_shrd] at hy
+    change f y = f x
+    rwa [r_eq]
 
 variable [CovariantClass β β (swap (· + ·)) (· < ·)]
 
